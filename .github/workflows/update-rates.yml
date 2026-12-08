@@ -1,0 +1,58 @@
+name: Update exchange rates and publish
+
+on:
+  schedule:
+    # GitHub uses UTC. 02:40 UTC = 11:40 KST, 05:40 UTC = 14:40 KST (backup run), Mon-Fri.
+    - cron: "40 2 * * 1-5"
+    - cron: "40 5 * * 1-5"
+  workflow_dispatch: {}      # "Run workflow" button for a manual update
+  push:
+    branches: [main, master] # publish again when you edit the page yourself
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch today's rates
+        env:
+          EXIM_API_KEY: ${{ secrets.EXIM_API_KEY }}
+        run: python scripts/update_rates.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update exchange rates $(TZ=Asia/Seoul date +%F)"
+          git push
+
+  deploy:
+    needs: update
+    if: always() && (needs.update.result == 'success' || needs.update.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
