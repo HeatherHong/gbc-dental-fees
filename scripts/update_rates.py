@@ -24,7 +24,8 @@ HTML = os.path.join(os.path.dirname(__file__), "..", "site", "index.html")
 EXIM = "https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON"
 MARKET = "https://open.er-api.com/v6/latest/KRW"
 KST = timezone(timedelta(hours=9))
-CODES = ("AUD", "USD", "EUR", "CNY", "JPY")
+CODES = ("AUD", "USD", "EUR", "CNY", "JPY", "RUB")
+EXIM_CODES = ("AUD", "USD", "EUR", "CNY", "JPY")  # Eximbank does not quote RUB
 # Eximbank code -> page code, and how many units the Eximbank rate is quoted for
 EXIM_MAP = {"AUD": ("AUD", 1), "USD": ("USD", 1), "EUR": ("EUR", 1), "CNH": ("CNY", 1), "JPY(100)": ("JPY", 100)}
 MAX_CHANGE = 0.08  # refuse to publish if any rate moved more than 8% since the last update
@@ -72,7 +73,7 @@ def from_exim(key, date):
         if cu in EXIM_MAP:
             code, per = EXIM_MAP[cu]
             out[code] = round(float(str(it["deal_bas_r"]).replace(",", "")) / per, 6)
-    if not all(c in out for c in CODES):
+    if not all(c in out for c in EXIM_CODES):
         print(f"Eximbank: no usable rates for {date} (got {sorted(out) or 'nothing'}).")
         return None
     return out
@@ -98,21 +99,33 @@ def main():
     now = datetime.now(KST)
     date = now.strftime("%Y%m%d")
 
-    rates = from_exim(os.environ.get("EXIM_API_KEY", "").strip(), date)
-    source = "Korea Eximbank reference rate"
-    if rates is None:
-        rates = from_market()
-        source = "Market reference rate (open.er-api.com)"
-    if rates is None:
-        print("Both sources failed. Not updating.")
-        return 1
-
     html = open(HTML, encoding="utf-8").read()
     m = LINE_RE.search(html)
     if not m:
         print("RATES line not found in site/index.html.")
         return 1
     old = json.loads(m.group(1))
+
+    rates = from_exim(os.environ.get("EXIM_API_KEY", "").strip(), date)
+    source = "Korea Eximbank reference rate"
+    market = None
+    if rates is None:
+        rates = market = from_market()
+        source = "Market reference rate (open.er-api.com)"
+    if rates is None:
+        print("Both sources failed. Not updating.")
+        return 1
+    if "RUB" not in rates:  # Eximbank has no RUB: take it from the market source
+        market = market or from_market()
+        if market and "RUB" in market:
+            rates["RUB"] = market["RUB"]
+            print("RUB taken from market fallback.")
+        elif old.get("RUB"):
+            rates["RUB"] = old["RUB"]
+            print("RUB unavailable today; keeping previous value.")
+        else:
+            print("RUB unavailable. Not updating.")
+            return 1
     for c, v in rates.items():
         prev = old.get(c)
         if prev and abs(v - prev) / prev > MAX_CHANGE:
