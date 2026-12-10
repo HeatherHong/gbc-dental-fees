@@ -157,7 +157,8 @@ ja:{manual:"手動入力のレート",edit:"為替レートを編集",resetLive:
  {t:"レジン充填・インレー",r:[["前歯のレジン充填（1歯面あたり）"],["奥歯のレジン充填"],["歯頸部のレジン充填"],["インレー"],["アンレー"],["即日インレー"],["即日アンレー"],["レジンによる土台の形成"],["根管内ポスト"]]},
  {t:"その他の診療",r:[["初診・基本検査","パノラマレントゲン撮影と口腔内検査を含みます。"],["保険適用外の歯石除去"],["保険適用外の歯周治療（片顎あたり）"],["プロポフォール鎮静（1回）"],["抜歯（1本あたり）"],["親知らずの抜歯"],["根管治療（1回の来院ごと）"]]}]}
 };
-const SRC={hana:{en:"Hana Bank reference rate",zh:"韩亚银行基准汇率",ja:"ハナ銀行 基準レート"},exim:{en:"Korea Eximbank reference rate",zh:"韩国进出口银行基准汇率",ja:"韓国輸出入銀行 基準レート"}};
+const SRC={hana:{en:"Hana Bank reference rate",zh:"韩亚银行基准汇率",ja:"ハナ銀行 基準レート"},exim:{en:"Korea Eximbank reference rate",zh:"韩国进出口银行基准汇率",ja:"韓国輸出入銀行 基準レート"},market:{en:"market reference rate",zh:"市场参考汇率",ja:"市場参考レート"}};
+const srcKey=s=>/exim/i.test(s)?"exim":/market|er-api/i.test(s)?"market":"hana";
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 let rate=Object.assign({},RATES),cur="AUD",live=false,liveAt=null,busy=false,man={};
 try{const o=JSON.parse(localStorage.getItem("gbc-fx-manual")||"{}");for(const k in o)if(CUR.some(x=>x.c===k)&&o[k]>0)man[k]=+o[k]}catch(e){}
@@ -175,7 +176,7 @@ function render(){
  }</div>${g.note?`<p class="note">${esc(g.note)}</p>`:""}</section>`).join("");
  const isMan=!!man[cur],per=cur==="JPY"?"100 JPY":"1 "+cur,val=(cur==="JPY"?100:1)*rOf(cur);
  const src=isMan?T.manual:live?T.live(liveAt.toLocaleString(T.loc,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}))
-   :T.ref(SRC[/exim/i.test(rate.source)?"exim":"hana"][m.lang],new Date(rate.date+"T00:00:00").toLocaleDateString(T.loc,{year:"numeric",month:"short",day:"numeric"}));
+   :T.ref(SRC[srcKey(rate.source)][m.lang],new Date(rate.date+"T00:00:00").toLocaleDateString(T.loc,{year:"numeric",month:"short",day:"numeric"}));
  $("per").textContent=per;$("src").textContent=" · "+src;
  const inp=$("rateIn");inp.setAttribute("aria-label",T.edit);inp.title=T.edit;
  if(document.activeElement!==inp){inp.value=(+val.toFixed(2)).toLocaleString("en-US",{maximumFractionDigits:2});inp.classList.remove("bad")}
