@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GBC牙科 快速预约</title>
+<style>
+/* VOICE: calm, trustworthy clinic intake form, same navy as the fee page.
+   System fonts only, so the page loads in mainland China without Google Fonts. */
+:root{--navy:#0b2a4a;--blue:#1f5fa8;--pale:#f2f6fb;--line:#d6e2f0;--muted:#55657a;--err:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pale);color:#1c2b3d;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif}
+header{background:var(--navy);color:#fff;padding:32px 20px 28px;text-align:center}
+header .loc{font-size:13px;letter-spacing:3px;color:#9fc3ea}
+header h1{margin:6px 0 4px;font-size:28px;font-weight:800}
+header p{margin:0;font-size:15px;color:#c9dcf1}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+.intro{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:14px;font-size:14px;color:var(--muted)}
+.intro ul{margin:6px 0 0;padding-left:18px}
+.intro b{color:var(--navy)}
+form{display:flex;flex-direction:column;gap:12px}
+.q{background:#fff;border-radius:14px;padding:16px 18px;border:2px solid transparent}
+.q.bad{border-color:var(--err)}
+.q>label,.q>.lb{display:block;font-weight:700;color:var(--navy);margin-bottom:8px}
+.req{color:var(--err);margin-left:2px}
+.hint{font-size:13px;color:var(--muted);margin:-4px 0 8px}
+input[type=text],input[type=tel],input[type=date],select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;min-height:46px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.opts input{accent-color:var(--navy);width:18px;height:18px;margin:0}
+.opts label:has(input:checked){border-color:var(--navy);background:#e8f0fa}
+.err{display:none;color:var(--err);font-size:13px;margin-top:6px}
+.q.bad .err{display:block}
+.consent{font-size:14px;color:var(--muted)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:50px;padding:0 18px;cursor:pointer}
+.primary{background:var(--navy);color:#fff;font-size:17px;width:100%}
+.ghost{background:#e8f0fa;color:var(--navy)}
+#done{display:none}
+.card{background:#fff;border-radius:14px;padding:20px 18px;margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:22px;color:var(--navy)}
+.steps{margin:8px 0 0;padding-left:20px}
+.steps li{margin:4px 0}
+pre{white-space:pre-wrap;background:var(--pale);border-radius:10px;padding:12px;font:14px/1.7 inherit;font-family:inherit;margin:10px 0}
+.wx{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.wx img{width:140px;height:140px;border-radius:10px;border:1px solid var(--line)}
+.wxid{font:700 16px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--blue);word-break:break-all}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:8px 16px 32px}
+</style>
+</head>
+<body>
+<header>
+<div class="loc">韩国首尔 · 江南新沙站</div>
+<h1>GBC牙科 快速预约</h1>
+<p>中文客服全程陪同 · 不会韩语也没关系</p>
+</header>
+
+<main>
+<section id="formView">
+<div class="intro">
+填写以下信息后，复制预约信息发送到客服微信，我们会尽快为您确认时间。
+<ul>
+<li>地址：首尔江南区岛山大路119 <b>K Tower 15层</b>（新沙站8号出口直行约600m）</li>
+<li>营业：周一至周五 09:00–20:00｜周六 09:00–15:00｜周日 09:00–13:00，周末无休，午间不休息</li>
+</ul>
+</div>
+
+<form id="f" novalidate>
+<div class="q" data-k="name"><label for="name">姓名<span class="req">*</span></label>
+<div class="hint">请与护照一致，例：ZHANG SAN</div>
+<input type="text" id="name" autocomplete="name" required>
+<div class="err">请填写姓名</div></div>
+
+<div class="q" data-k="birth"><label for="birth">出生日期<span class="req">*</span></label>
+<div class="hint">例：19990101</div>
+<input type="text" id="birth" inputmode="numeric" maxlength="8" required>
+<div class="err">请填写8位数字，例：19990101</div></div>
+
+<div class="q" data-k="gender"><div class="lb" id="gl">性别<span class="req">*</span></div>
+<div class="opts" role="radiogroup" aria-labelledby="gl">
+<label><input type="radio" name="gender" value="男">男</label>
+<label><input type="radio" name="gender" value="女">女</label>
+</div><div class="err">请选择性别</div></div>
+
+<div class="q" data-k="wechat"><label for="wechat">微信号<span class="req">*</span></label>
+<input type="text" id="wechat" required>
+<div class="err">请填写微信号，方便客服联系您</div></div>
+
+<div class="q" data-k="phone"><label for="phone">联系电话</label>
+<div class="hint">韩国或海外号码均可</div>
+<input type="tel" id="phone" autocomplete="tel"></div>
+
+<div class="q" data-k="when"><div class="lb">希望预约的时间<span class="req">*</span></div>
+<div class="row">
+<div><label for="date" class="hint" style="display:block;margin:0 0 4px">日期</label><input type="date" id="date" required></div>
+<div><label for="time" class="hint" style="display:block;margin:0 0 4px">时间</label><select id="time" required><option value="">先选日期</option></select></div>
+</div>
+<div class="hint" style="margin:8px 0 0">实际时间以客服确认为准</div>
+<div class="err">请选择日期和时间</div></div>
+
+<div class="q" data-k="items"><div class="lb" id="il">想咨询的项目<span class="req">*</span></div>
+<div class="hint">可多选</div>
+<div class="opts" role="group" aria-labelledby="il">
+<label><input type="checkbox" name="items" value="种植牙">种植牙</label>
+<label><input type="checkbox" name="items" value="牙贴面">牙贴面</label>
+<label><input type="checkbox" name="items" value="牙齿美白">牙齿美白</label>
+<label><input type="checkbox" name="items" value="全瓷牙冠">全瓷牙冠</label>
+<label><input type="checkbox" name="items" value="补牙/嵌体">补牙 / 嵌体</label>
+<label><input type="checkbox" name="items" value="根管治疗">根管治疗</label>
+<label><input type="checkbox" name="items" value="智齿/拔牙">智齿 / 拔牙</label>
+<label><input type="checkbox" name="items" value="洗牙">洗牙</label>
+<label><input type="checkbox" name="items" value="其他">其他</label>
+</div><div class="err">请至少选择一项</div></div>
+
+<div class="q" data-k="visa"><div class="lb" id="vl">签证类型</div>
+<div class="opts" role="radiogroup" aria-labelledby="vl">
+<label><input type="radio" name="visa" value="旅游">旅游</label>
+<label><input type="radio" name="visa" value="留学">留学</label>
+<label><input type="radio" name="visa" value="工作">工作</label>
+<label><input type="radio" name="visa" value="永住">永住</label>
+<label><input type="radio" name="visa" value="其他">其他</label>
+</div></div>
+
+<div class="q" data-k="ins"><div class="lb" id="nl">是否加入韩国国民健康保险</div>
+<div class="opts" role="radiogroup" aria-labelledby="nl">
+<label><input type="radio" name="ins" value="是">是</label>
+<label><input type="radio" name="ins" value="否">否</label>
+<label><input type="radio" name="ins" value="不清楚">不清楚</label>
+</div></div>
+
+<div class="q" data-k="src"><div class="lb" id="sl">您是从哪里知道我们的？</div>
+<div class="opts" role="radiogroup" aria-labelledby="sl">
+<label><input type="radio" name="src" value="小红书">小红书</label>
+<label><input type="radio" name="src" value="微信公众号">微信公众号</label>
+<label><input type="radio" name="src" value="视频号">视频号</label>
+<label><input type="radio" name="src" value="抖音">抖音</label>
+<label><input type="radio" name="src" value="大众点评">大众点评</label>
+<label><input type="radio" name="src" value="朋友介绍">朋友介绍</label>
+<label><input type="radio" name="src" value="其他">其他</label>
+</div></div>
+
+<div class="q" data-k="note"><label for="note">其他想告诉我们的</label>
+<div class="hint">牙齿症状、是否怕疼、在韩行程等</div>
+<textarea id="note"></textarea></div>
+
+<div class="q" data-k="consent"><div class="opts consent">
+<label style="border:0;padding:0;border-radius:0"><input type="checkbox" id="consent">我同意 GBC牙科收集以上信息，仅用于预约和诊疗安排<span class="req">*</span></label>
+</div><div class="err">请勾选同意后再提交</div></div>
+
+<button type="submit" class="primary">生成预约信息</button>
+</form>
+</section>
+
+<section id="done" aria-live="polite">
+<div class="card">
+<h2>还差最后一步</h2>
+<ol class="steps">
+<li>点「复制预约信息」</li>
+<li>添加客服微信（长按识别二维码，或复制微信号搜索）</li>
+<li>把预约信息粘贴发给客服，我们会尽快确认时间</li>
+</ol>
+<pre id="summary"></pre>
+<button type="button" class="primary" id="copySum">复制预约信息</button>
+</div>
+<div class="card">
+<div class="wx">
+<img src="wechat-qr.png" alt="GBC牙科客服微信二维码">
+<div>
+<div style="font-weight:700;color:var(--navy)">客服微信</div>
+<div class="wxid" id="wxid">wxid_i8uuek6mxhth22</div>
+<button type="button" class="ghost" id="copyWx" style="margin-top:8px">复制微信号</button>
+</div>
+</div>
+</div>
+<button type="button" class="ghost" id="back" style="width:100%">返回修改</button>
+</section>
+</main>
+<footer>GBC牙科 · 首尔江南区岛山大路119 K Tower 15层 / 17层</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// Optional: paste a Formspree (or similar) endpoint here to also receive each booking by email.
+// Left empty, the page works without any server: the patient copies the summary and sends it on WeChat.
+const FORM_ENDPOINT = "";
+
+const $ = s => document.querySelector(s);
+const f = $("#f"), date = $("#date"), time = $("#time");
+
+// Last bookable start time per weekday (0 = Sunday). Clinic closes 20:00 / Sat 15:00 / Sun 13:00.
+const LAST = {0:"12:00",6:"14:00"}, WEEK_LAST = "19:00";
+const pad = n => String(n).padStart(2,"0");
+const today = new Date(); date.min = `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+
+date.addEventListener("change", () => {
+  time.innerHTML = "";
+  if (!date.value) { time.add(new Option("先选日期","")); return; }
+  const d = new Date(date.value + "T00:00");
+  const [lh, lm] = (LAST[d.getDay()] || WEEK_LAST).split(":").map(Number);
+  time.add(new Option("请选择",""));
+  for (let m = 9*60; m <= lh*60+lm; m += 30) time.add(new Option(`${pad(m/60|0)}:${pad(m%60)}`, `${pad(m/60|0)}:${pad(m%60)}`));
+});
+
+const val = n => (f.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
+const vals = n => [...f.querySelectorAll(`input[name="${n}"]:checked`)].map(i => i.value);
+const WD = ["周日","周一","周二","周三","周四","周五","周六"];
+
+function check() {
+  const bad = {
+    name: !$("#name").value.trim(),
+    birth: !/^(19|20)\d{6}$/.test($("#birth").value.trim()),
+    gender: !val("gender"),
+    wechat: !$("#wechat").value.trim(),
+    when: !date.value || !time.value,
+    items: vals("items").length === 0,
+    consent: !$("#consent").checked
+  };
+  let first = null;
+  f.querySelectorAll(".q").forEach(q => {
+    const b = !!bad[q.dataset.k]; q.classList.toggle("bad", b);
+    if (b && !first) first = q;
+  });
+  if (first) { first.scrollIntoView({behavior:"smooth", block:"center"}); return false; }
+  return true;
+}
+
+function summary() {
+  const d = new Date(date.value + "T00:00");
+  const lines = [
+    "【GBC牙科 预约】",
+    `姓名：${$("#name").value.trim()}`,
+    `出生日期：${$("#birth").value.trim()}`,
+    `性别：${val("gender")}`,
+    `微信号：${$("#wechat").value.trim()}`,
+    $("#phone").value.trim() && `电话：${$("#phone").value.trim()}`,
+    `希望时间：${date.value.replace(/-/g,".")}（${WD[d.getDay()]}）${time.value}`,
+    `咨询项目：${vals("items").join("、")}`,
+    val("visa") && `签证：${val("visa")}`,
+    val("ins") && `韩国医保：${val("ins")}`,
+    val("src") && `了解渠道：${val("src")}`,
+    $("#note").value.trim() && `备注：${$("#note").value.trim()}`
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
+f.addEventListener("input", e => { const q = e.target.closest(".q"); if (q) q.classList.remove("bad"); });
+f.addEventListener("change", e => { const q = e.target.closest(".q"); if (q) q.classList.remove("bad"); });
+
+f.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!check()) return;
+  const text = summary();
+  $("#summary").textContent = text;
+  if (FORM_ENDPOINT) {
+    fetch(FORM_ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify({message:text})}).catch(() => {});
+  }
+  $("#formView").style.display = "none"; $("#done").style.display = "block"; window.scrollTo(0,0);
+});
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),1800); }
+async function copy(text, ok){
+  try { await navigator.clipboard.writeText(text); toast(ok); }
+  catch { const a=document.createElement("textarea"); a.value=text; document.body.appendChild(a); a.select();
+          try { document.execCommand("copy"); toast(ok); } catch { toast("请长按文字手动复制"); } a.remove(); }
+}
+$("#copySum").addEventListener("click", () => copy($("#summary").textContent, "已复制预约信息"));
+$("#copyWx").addEventListener("click", () => copy($("#wxid").textContent, "已复制微信号"));
+$("#back").addEventListener("click", () => { $("#done").style.display="none"; $("#formView").style.display="block"; });
+</script>
+</body>
+</html>
