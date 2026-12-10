@@ -1,11 +1,14 @@
 """Update the exchange rates embedded in site/index.html.
 
-Source: Korea Eximbank open API (매매기준율 / reference rate).
-Run by GitHub Actions on weekdays. Needs the EXIM_API_KEY environment variable.
+1st choice: Korea Eximbank open API (매매기준율), needs EXIM_API_KEY.
+Fallback  : open.er-api.com market rates (free, no key) when Eximbank returns
+            nothing - e.g. it does not answer GitHub's overseas servers, a holiday,
+            or the run happens before ~11:00 KST.
+Run by GitHub Actions on weekdays.
 
 Exit codes
-  0  rates updated, or nothing to do (weekend, holiday, not published yet)
-  1  error (no key, API failure, rates look wrong) - index.html is left untouched
+  0  rates updated, or unchanged
+  1  error (both sources failed, or rates look wrong) - index.html is left untouched
 """
 import http.cookiejar
 import json
@@ -18,63 +21,90 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 HTML = os.path.join(os.path.dirname(__file__), "..", "site", "index.html")
-API = "https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON"
+EXIM = "https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON"
+MARKET = "https://open.er-api.com/v6/latest/KRW"
 KST = timezone(timedelta(hours=9))
-# API currency code -> code used on the page, and how many units the API rate is for
-WANT = {"AUD": ("AUD", 1), "USD": ("USD", 1), "EUR": ("EUR", 1), "CNH": ("CNY", 1), "JPY(100)": ("JPY", 100)}
+CODES = ("AUD", "USD", "EUR", "CNY", "JPY")
+# Eximbank code -> page code, and how many units the Eximbank rate is quoted for
+EXIM_MAP = {"AUD": ("AUD", 1), "USD": ("USD", 1), "EUR": ("EUR", 1), "CNH": ("CNY", 1), "JPY(100)": ("JPY", 100)}
 MAX_CHANGE = 0.08  # refuse to publish if any rate moved more than 8% since the last update
 LINE_RE = re.compile(r"/\*RATES\*/const RATES=(\{.*?\});/\*END\*/")
 
 
-def fetch(key, date):
-    """Return the API's list for one date. The API sets a cookie and may redirect, so keep cookies."""
-    q = urllib.parse.urlencode({"authkey": key, "searchdate": date, "data": "AP01"})
+def get(url, tries=3):
+    """GET with cookies (Eximbank sets one and may redirect). Returns (status, text)."""
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     opener.addheaders = [("User-Agent", "Mozilla/5.0 (GBC fee page rate updater)")]
     last = None
-    for attempt in range(4):
+    for attempt in range(tries):
         try:
-            with opener.open(f"{API}?{q}", timeout=30) as r:
-                return json.loads(r.read().decode("utf-8") or "[]")
-        except Exception as e:  # network hiccups are common with this API
+            with opener.open(url, timeout=30) as r:
+                return r.status, r.read().decode("utf-8", "replace")
+        except Exception as e:
             last = e
             time.sleep(5 * (attempt + 1))
-    raise RuntimeError(f"API request failed: {last}")
+    return None, f"request failed: {last}"
 
 
-def parse(items):
-    """Turn the API list into {"AUD": 862.44, ..., "JPY": 8.1929} (KRW per 1 unit)."""
-    if items and isinstance(items, list) and str(items[0].get("result")) not in ("1", "None"):
+def from_exim(key, date):
+    if os.environ.get("EXIM_MOCK"):
+        status, text = 200, open(os.environ["EXIM_MOCK"], encoding="utf-8").read()
+    else:
+        if not key:
+            print("Eximbank: EXIM_API_KEY is not set, skipping.")
+            return None
+        q = urllib.parse.urlencode({"authkey": key, "searchdate": date, "data": "AP01"})
+        status, text = get(f"{EXIM}?{q}")
+    preview = text.strip()[:160].replace("\n", " ")
+    print(f"Eximbank: HTTP {status}, {len(text)} bytes: {preview!r}")
+    try:
+        items = json.loads(text) if text.strip() else []
+    except ValueError:
+        print("Eximbank: response is not JSON.")
+        return None
+    if items and str(items[0].get("result")) not in ("1", "None"):
         codes = {"2": "bad data code", "3": "bad auth key", "4": "daily request limit exceeded"}
-        raise RuntimeError("API error: " + codes.get(str(items[0].get("result")), str(items[0])))
+        print("Eximbank: API error -", codes.get(str(items[0].get("result")), str(items[0])))
+        return None
     out = {}
-    for it in items or []:
+    for it in items:
         cu = it.get("cur_unit")
-        if cu in WANT:
-            code, per = WANT[cu]
+        if cu in EXIM_MAP:
+            code, per = EXIM_MAP[cu]
             out[code] = round(float(str(it["deal_bas_r"]).replace(",", "")) / per, 6)
+    if not all(c in out for c in CODES):
+        print(f"Eximbank: no usable rates for {date} (got {sorted(out) or 'nothing'}).")
+        return None
     return out
 
 
-def main():
-    key = os.environ.get("EXIM_API_KEY", "").strip()
-    if not key and not os.environ.get("EXIM_MOCK"):
-        print("EXIM_API_KEY is not set (Settings > Secrets and variables > Actions).")
-        return 1
-
-    today = datetime.now(KST).strftime("%Y%m%d")
-    if os.environ.get("EXIM_MOCK"):  # local testing: path to a saved API response
-        items = json.load(open(os.environ["EXIM_MOCK"], encoding="utf-8"))
+def from_market():
+    if os.environ.get("MARKET_MOCK"):
+        status, text = 200, open(os.environ["MARKET_MOCK"], encoding="utf-8").read()
     else:
-        items = fetch(key, today)
-    rates = parse(items)
+        status, text = get(MARKET)
+    print(f"Market fallback: HTTP {status}, {len(text)} bytes")
+    try:
+        j = json.loads(text)
+        if j.get("result") != "success":
+            raise ValueError(j.get("error-type"))
+        return {c: round(1 / j["rates"][c], 6) for c in CODES}
+    except Exception as e:
+        print("Market fallback failed:", e)
+        return None
 
-    if not rates:
-        print(f"No rates for {today} yet (weekend, holiday, or before ~11:00 KST). Nothing to do.")
-        return 0
-    missing = [c for c, _ in WANT.values() if c not in rates]
-    if missing:
-        print(f"Missing currencies in API response: {missing}. Not updating.")
+
+def main():
+    now = datetime.now(KST)
+    date = now.strftime("%Y%m%d")
+
+    rates = from_exim(os.environ.get("EXIM_API_KEY", "").strip(), date)
+    source = "Korea Eximbank reference rate"
+    if rates is None:
+        rates = from_market()
+        source = "Market reference rate (open.er-api.com)"
+    if rates is None:
+        print("Both sources failed. Not updating.")
         return 1
 
     html = open(HTML, encoding="utf-8").read()
@@ -83,15 +113,14 @@ def main():
         print("RATES line not found in site/index.html.")
         return 1
     old = json.loads(m.group(1))
-
     for c, v in rates.items():
         prev = old.get(c)
         if prev and abs(v - prev) / prev > MAX_CHANGE:
             print(f"{c} moved from {prev} to {v} (> {MAX_CHANGE:.0%}). Not updating; please check.")
             return 1
 
-    new = {"date": f"{today[:4]}-{today[4:6]}-{today[6:]}", "source": "Korea Eximbank reference rate"}
-    new.update({c: rates[c] for c in ("AUD", "USD", "EUR", "CNY", "JPY")})
+    new = {"date": now.strftime("%Y-%m-%d"), "source": source}
+    new.update({c: rates[c] for c in CODES})
     line = "/*RATES*/const RATES=" + json.dumps(new, ensure_ascii=False, separators=(",", ":")) + ";/*END*/"
     if line == m.group(0):
         print("Rates unchanged.")
