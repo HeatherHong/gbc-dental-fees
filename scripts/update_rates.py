@@ -24,8 +24,9 @@ HTML = os.path.join(os.path.dirname(__file__), "..", "site", "index.html")
 EXIM = "https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON"
 MARKET = "https://open.er-api.com/v6/latest/KRW"
 KST = timezone(timedelta(hours=9))
-CODES = ("AUD", "USD", "EUR", "CNY", "JPY", "RUB")
-EXIM_CODES = ("AUD", "USD", "EUR", "CNY", "JPY")  # Eximbank does not quote RUB
+CODES = ("AUD", "USD", "EUR", "CNY", "JPY", "RUB", "VND")
+EXIM_CODES = ("AUD", "USD", "EUR", "CNY", "JPY")  # Eximbank does not quote RUB or VND
+MARKET_ONLY = tuple(c for c in CODES if c not in EXIM_CODES)
 # Eximbank code -> page code, and how many units the Eximbank rate is quoted for
 EXIM_MAP = {"AUD": ("AUD", 1), "USD": ("USD", 1), "EUR": ("EUR", 1), "CNH": ("CNY", 1), "JPY(100)": ("JPY", 100)}
 MAX_CHANGE = 0.08  # refuse to publish if any rate moved more than 8% since the last update
@@ -89,7 +90,7 @@ def from_market():
         j = json.loads(text)
         if j.get("result") != "success":
             raise ValueError(j.get("error-type"))
-        return {c: round(1 / j["rates"][c], 6) for c in CODES}
+        return {c: round(1 / j["rates"][c], 8) for c in CODES}
     except Exception as e:
         print("Market fallback failed:", e)
         return None
@@ -115,16 +116,18 @@ def main():
     if rates is None:
         print("Both sources failed. Not updating.")
         return 1
-    if "RUB" not in rates:  # Eximbank has no RUB: take it from the market source
+    for c in MARKET_ONLY:  # Eximbank does not quote these: take them from the market source
+        if c in rates:
+            continue
         market = market or from_market()
-        if market and "RUB" in market:
-            rates["RUB"] = market["RUB"]
-            print("RUB taken from market fallback.")
-        elif old.get("RUB"):
-            rates["RUB"] = old["RUB"]
-            print("RUB unavailable today; keeping previous value.")
+        if market and c in market:
+            rates[c] = market[c]
+            print(f"{c} taken from market fallback.")
+        elif old.get(c):
+            rates[c] = old[c]
+            print(f"{c} unavailable today; keeping previous value.")
         else:
-            print("RUB unavailable. Not updating.")
+            print(f"{c} unavailable. Not updating.")
             return 1
     for c, v in rates.items():
         prev = old.get(c)
