@@ -24,8 +24,8 @@ HTML = os.path.join(os.path.dirname(__file__), "..", "site", "index.html")
 EXIM = "https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON"
 MARKET = "https://open.er-api.com/v6/latest/KRW"
 KST = timezone(timedelta(hours=9))
-CODES = ("AUD", "USD", "EUR", "CNY", "JPY", "RUB", "VND")
-EXIM_CODES = ("AUD", "USD", "EUR", "CNY", "JPY")  # Eximbank does not quote RUB or VND
+CODES = ("AUD", "USD", "EUR", "CNY", "JPY", "RUB", "VND", "MNT")
+EXIM_CODES = ("AUD", "USD", "EUR", "CNY", "JPY")  # Eximbank does not quote RUB, VND or MNT
 MARKET_ONLY = tuple(c for c in CODES if c not in EXIM_CODES)
 # Eximbank code -> page code, and how many units the Eximbank rate is quoted for
 EXIM_MAP = {"AUD": ("AUD", 1), "USD": ("USD", 1), "EUR": ("EUR", 1), "CNH": ("CNY", 1), "JPY(100)": ("JPY", 100)}
