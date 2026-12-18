@@ -46,6 +46,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build Chinese page (site/zh/) for Baidu
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/build_zh.py
       - uses: actions/configure-pages@v5
       - id: upload
         uses: actions/upload-pages-artifact@v5
@@ -65,3 +73,21 @@ jobs:
         run: sleep 20
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  baidu:
+    # Tell Baidu the Chinese page changed. Skips itself until the BAIDU_TOKEN secret exists.
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      BAIDU_TOKEN: ${{ secrets.BAIDU_TOKEN }}
+      SITE: https://gbc-dental-fees.shop
+    steps:
+      - name: Push /zh/ to Baidu
+        run: |
+          if [ -z "$BAIDU_TOKEN" ]; then echo "No BAIDU_TOKEN secret yet - skipping."; exit 0; fi
+          printf '%s\n' "$SITE/zh/" > urls.txt
+          res=$(curl -s -H 'Content-Type:text/plain' --data-binary @urls.txt \
+            "http://data.zz.baidu.com/urls?site=$SITE&token=$BAIDU_TOKEN")
+          echo "Baidu answered: $res"
+          # a refused push (bad token, unverified site, daily quota used up) is reported, not fatal
+          echo "$res" | grep -q '"success"' || echo "::warning::Baidu push did not succeed: $res"
