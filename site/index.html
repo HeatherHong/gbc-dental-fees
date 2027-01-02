@@ -441,7 +441,7 @@ const $=id=>document.getElementById(id),seg=$("seg"),list=$("list");
 function render(){
  const m=CUR.find(x=>x.c===cur),T=L[m.lang];
  document.documentElement.lang=T.html;document.title="GBC · "+T.title;
- $("ask").href="/chat/?lang="+m.lang+"&cur="+cur;$("cwT").textContent=T.clinic;$("play").href="/play/?lang="+m.lang;$("playT").textContent={en:"Take a break: 3 quick tooth games",zh:"休息一下，玩个护牙小游戏",ja:"ひと休み：歯のミニゲームで遊ぶ",ru:"Сделайте паузу: 3 игры про зубы",vi:"Nghỉ một chút: 3 trò chơi về răng",mn:"Түр амраарай: шүдний 3 тоглоом"}[m.lang];$("ask").textContent={en:"Ask about fees",zh:"在线咨询估价",ja:"料金を相談する",ru:"Узнать стоимость",vi:"Hỏi chi phí",mn:"Үнэ асуух"}[m.lang];
+ $("ask").href="/chat/?lang="+m.lang+"&cur="+cur;$("cwT").textContent=T.clinic;$("play").href="/play/?lang="+m.lang;$("playT").textContent={en:"Take a break: play a tooth game",zh:"休息一下，玩个护牙小游戏",ja:"ひと休み：歯のミニゲームで遊ぶ",ru:"Сделайте паузу: игры про зубы",vi:"Nghỉ một chút: trò chơi về răng",mn:"Түр амраарай: шүдний тоглоом"}[m.lang];$("ask").textContent={en:"Ask about fees",zh:"在线咨询估价",ja:"料金を相談する",ru:"Узнать стоимость",vi:"Hỏi chi phí",mn:"Үнэ асуух"}[m.lang];
  $("h1").textContent=T.title;$("lede").textContent=T.lede;$("clinic").textContent=T.clinic;$("ins").textContent=T.ins;
  const conv=k=>{const r=rOf(cur);if(!r)return"";const v=Math.round(k/r/m.step)*m.step;return m.suf?"≈ "+v.toLocaleString(m.nl)+" "+m.s:"≈ "+m.s+v.toLocaleString("en-US")};
  seg.innerHTML=CUR.map(x=>`<button type="button" data-c="${x.c}" aria-pressed="${x.c===cur}">${x.c}</button>`).join("");
