@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GBC牙科 在线咨询</title>
+<meta name="description" content="GBC牙科（首尔江南新沙站）自动咨询：种植牙、牙贴面、美白、牙冠等费用估算，营业时间、地址和预约，支持中文、英文、日文等 6 种语言。">
+<style>
+/* 和价目表同一套 GBC 深蓝。只用系统字体，中国大陆也能正常打开。 */
+:root{color-scheme:light;--navy:#0b2a4a;--acc:#2463a8;--pale:#f2f6fb;--row:#eef4fa;--line:#d6e2ef;--soft:#4a5b6e;--err:#b42318}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--pale);color:var(--navy);font:16px/1.6 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei","Yu Gothic","Noto Sans CJK SC","Noto Sans",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);max-width:1120px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+header img{height:30px;flex:none}
+[hidden]{display:none!important}.who{flex:1}.who b{display:block;font-size:15px;line-height:1.3}.who span{display:block;font-size:12px;line-height:1.35;color:var(--soft)}
+.pick{display:flex;gap:6px;flex:none}
+.pick select{border:1px solid var(--line);border-radius:8px;background:#fff;min-height:40px;padding:0 6px;font-size:14px;max-width:112px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.chat{display:flex;flex-direction:column;min-height:0;background:var(--pale);position:relative}
+.log{flex:1;overflow-y:auto;padding:18px 16px 12px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.me{align-self:flex-end;max-width:82%;background:var(--navy);color:#fff;padding:9px 14px;border-radius:16px 16px 4px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;width:100%;max-width:580px;background:#fff;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.bot p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.bot p.s{font-size:14px;color:var(--soft)}
+.bot p.urgent{border-left:4px solid var(--err);padding-left:12px;font-weight:600}
+.bot p.ok{font-weight:700;color:#14713c}
+.fees{margin:0 -14px}
+.fee{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 14px;align-items:center}
+.fee:nth-child(odd){background:var(--row)}
+.fee .n{font-weight:600;line-height:1.4}
+.fee .x{font-size:12px;color:var(--soft)}
+.fee .pr{text-align:right;white-space:nowrap;line-height:1.35}
+.fee .k{font-weight:800;font-variant-numeric:tabular-nums}
+.fee .cv{display:block;font-size:14px;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums}
+.fee .act{grid-column:1/-1;display:flex;justify-content:flex-end}
+.lnk{border:0;background:none;color:var(--acc);font-weight:600;font-size:14px;min-height:36px;padding:0 2px;text-decoration:underline;text-underline-offset:3px}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--acc);border-radius:10px;overflow:hidden;background:#fff}
+.step button{border:0;background:none;width:38px;height:36px;font-size:19px;line-height:1;color:var(--acc);font-weight:700}
+.step output{min-width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid #b9cde3;background:#fff;border-radius:20px;min-height:40px;padding:4px 14px;font-size:14px;font-weight:600;line-height:1.3}
+.chips button:hover{background:var(--row)}
+.btn{border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;min-height:46px;padding:6px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.btn.g{background:#e3edf8;color:var(--navy)}
+.way{display:flex;gap:14px;align-items:center}
+.way img{width:128px;height:128px;border:1px solid var(--line);border-radius:10px;flex:none}
+.way b{display:block}.way small{display:block;color:var(--soft);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+@media(hover:none){.way.pc{display:none}}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+form.bk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form.bk label{font-size:14px;font-weight:600;grid-column:1/-1}
+form.bk label.h{grid-column:auto}
+form.bk input,form.bk select,form.bk textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;min-height:46px;padding:8px 12px;background:#fff;font-weight:400;font-size:16px}
+form.bk .btn{grid-column:1/-1}
+.er{grid-column:1/-1;margin:0;color:var(--err);font-size:14px}.er:empty{display:none}
+pre{margin:0;background:var(--pale);border-radius:10px;padding:12px;font:14px/1.65 inherit;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.dock{background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 9px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;border:0;background:var(--row);border-radius:18px;min-height:36px;padding:0 13px;font-size:14px;font-weight:600}
+.send{display:flex;gap:8px;align-items:flex-end}
+.send textarea{flex:1;resize:none;border:1.5px solid #b9cde3;border-radius:12px;min-height:48px;max-height:130px;padding:10px 12px;line-height:1.5;background:#fff;font-size:16px}
+.send .btn{min-height:48px}
+.ft{font-size:12px;line-height:1.45;color:var(--soft);margin:8px 2px 0}
+.est{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+.est h2{margin:0;font-size:16px;background:var(--navy);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.est h2 button{border:0;background:none;color:#cfe0f3;font-size:14px;min-height:30px;text-decoration:underline}
+.est .in{padding:12px 16px 18px;display:flex;flex-direction:column;gap:10px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding-bottom:10px;border-bottom:1px solid var(--line);align-items:center}
+.ln .n{font-size:14px;font-weight:600;line-height:1.4}.ln .a{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumr{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.sumr span:last-child{white-space:nowrap}
+.tot{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-weight:700}
+.tot b{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cvt{text-align:right;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums;margin-top:-8px}
+.est small{color:var(--soft);font-size:13px;line-height:1.5}
+.bar{display:none}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:20px;padding:8px 18px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:860px){
+ .body{grid-template-columns:minmax(0,1fr)}
+ .est{display:none;position:fixed;left:0;right:0;bottom:0;max-height:82%;border:0;border-radius:16px 16px 0 0;z-index:6;box-shadow:0 0 0 100vmax rgba(11,42,74,.5)}
+ .est.on{display:flex}.est .in{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ .bar.on{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:var(--navy);color:#fff;font-weight:700;min-height:46px;padding:6px 16px;text-align:left}
+ .bar span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+}
+@media(max-width:480px){header{padding:8px 12px;gap:10px}header img{height:24px}.who b{font-size:14px}.pick{flex-direction:column;gap:4px}.pick select{min-height:32px;font-size:13px;max-width:104px}.log{padding:14px 12px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header><img id="logo" alt="GBC" hidden><div class="who"><b id="clinic"></b><span id="sub"></span></div>
+  <div class="pick"><select id="lang" aria-label="Language"></select><select id="cur" aria-label="Currency"></select></div></header>
+ <div class="body">
+  <main class="chat">
+   <div class="log" id="log" role="log" aria-live="polite"></div>
+   <button class="bar" id="bar" type="button"><span id="barL"></span><span id="barR"></span></button>
+   <div class="dock"><div class="quick" id="quick"></div>
+    <form class="send" id="send"><textarea id="q" rows="1" maxlength="1500"></textarea><button class="btn" id="go"></button></form>
+    <p class="ft" id="ft"></p></div>
+  </main>
+  <aside class="est" id="est"></aside>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="replies.js"></script>
+<script src="engine.js"></script>
+<script>
+(async () => {
+const C = window.GBC_CONFIG, R = window.GBC_REPLIES, E = window.GBC_ENGINE, $ = id => document.getElementById(id);
+const params = new URLSearchParams(window.GBC_QUERY || location.search), EMBED = params.get("embed") === "1", STAFF = params.get("staff") === "1";
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const pad = n => String(n).padStart(2, "0");
+function h(tag, p, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in p || {}) { if (k.startsWith("on")) e.addEventListener(k.slice(2), p[k]); else if (k in e && k !== "list") e[k] = p[k]; else e.setAttribute(k, p[k]); }
+  kids.flat().forEach(c => c != null && c !== false && e.append(c)); return e;
+}
+
+/* ---- 语言和币种 ---- */
+let lg = params.get("lang");
+if (!R[lg]) lg = store.get("gbc-chat-lang");
+if (!R[lg]) { const n = (navigator.language || "en").slice(0, 2).toLowerCase(); lg = R[n] ? n : "en"; }
+let F = null, cur = null, last = null, est = {}, asked = [], misses = 0;
+const T = () => R[lg];
+
+try { F = window.GBC_DATA || E.readFees(await (await fetch("../index.html", {cache: "no-cache"})).text()); } catch (e) { console.error(e); }
+const CUR = F ? F.CUR : [];
+{ const s = params.get("cur") || store.get("gbc-cur"), m = CUR.find(x => x.c === s); cur = m && m.lang === lg ? s : T().cur; }
+if (EMBED) { $("clinic").hidden = true; document.querySelector(".pick").style.flexDirection = "row"; } else if (F && F.logo) { $("logo").src = F.logo; $("logo").hidden = false; }
+
+/* ---- 金额 ---- */
+const won = k => "₩" + Math.round(k).toLocaleString("en-US");
+function conv(k) { const m = CUR.find(x => x.c === cur), r = F.rates[cur]; if (!m || !r) return ""; const v = Math.round(k / r / m.step) * m.step;
+  return m.suf ? "≈ " + v.toLocaleString(m.nl) + " " + m.s : "≈ " + m.s + v.toLocaleString("en-US"); }
+const nm = (id, l) => F.X[l || lg][id][0];
+function totals() { let sum = 0, v = 0, n = 0; for (const id in est) { const a = F.P[id].krw * est[id]; sum += a; n += est[id]; if (F.P[id].vat) v += a * .1; } return {sum, v, n, all: sum + v}; }
+
+/* ---- 提示和复制 ---- */
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); }
+async function copy(s) {
+  // 先用同步方式复制：点击后马上跳转到别的 App 时也来得及
+  const a = h("textarea", {value: s, readOnly: true}), f = document.activeElement; a.style.cssText = "position:fixed;top:0;opacity:0;font-size:16px"; document.body.append(a); a.select(); a.setSelectionRange(0, s.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); if (f && f !== document.body && f.focus) f.focus({preventScroll: true});
+  if (!ok) try { await navigator.clipboard.writeText(s); ok = true; } catch (e) {}
+  toast(ok ? T().copied : T().copyFail);
+}
+
+/* ---- 估价单 ---- */
+function setQ(id, n) { if (n > 0) est[id] = Math.min(n, 32); else delete est[id]; paint(); }
+const stepper = id => h("span", {className: "step"}, h("button", {type: "button", textContent: "−", "aria-label": "− " + nm(id), onclick: () => setQ(id, est[id] - 1)}), h("output", {textContent: est[id]}), h("button", {type: "button", textContent: "+", "aria-label": "+ " + nm(id), onclick: () => setQ(id, est[id] + 1)}));
+function estText(two) {
+  const t = T(), s = totals(), L = Object.keys(est).map(id => `· ${nm(id)}${two && lg !== "zh" && lg !== "en" ? " / " + nm(id, "en") : ""} × ${est[id]}  ${won(F.P[id].krw * est[id])}`);
+  if (s.v) L.push(`${t.vat}  ${won(s.v)}`);
+  L.push(`${t.total}  ${won(s.all)}  (${conv(s.all)})`); return L.join("\n");
+}
+function paintEst() {
+  const t = T(), b = $("est"), ids = Object.keys(est); b.textContent = "";
+  b.append(h("h2", {}, t.est, ids.length > 0 && h("button", {type: "button", textContent: t.clear, onclick: () => { est = {}; b.classList.remove("on"); paint(); }})));
+  const box = h("div", {className: "in"}); b.append(box);
+  if (!F) { box.append(h("small", {textContent: t.load})); return; }
+  if (!ids.length) box.append(h("small", {textContent: t.estEmpty}));
+  else {
+    const s = totals();
+    ids.forEach(id => box.append(h("div", {className: "ln"}, h("div", {className: "n", textContent: nm(id)}), h("div", {className: "a", textContent: won(F.P[id].krw * est[id])}), h("small", {textContent: `${won(F.P[id].krw)} ${t.each}${F.P[id].vat ? " · " + t.novat : ""}`}), stepper(id))));
+    if (s.v) box.append(h("div", {className: "sumr"}, h("span", {textContent: t.sum}), h("span", {textContent: won(s.sum)})), h("div", {className: "sumr"}, h("span", {textContent: t.vat}), h("span", {textContent: won(s.v)})));
+    box.append(h("div", {className: "tot"}, h("span", {textContent: t.total}), h("b", {textContent: won(s.all)})), h("div", {className: "cvt", textContent: conv(s.all)}),
+      h("button", {type: "button", className: "btn", textContent: t.bookEst, onclick: () => { b.classList.remove("on"); ask(t.c.book, "book"); }}),
+      h("button", {type: "button", className: "btn g", textContent: t.copyEst, onclick: () => copy(t.est + "\n" + estText() + "\n" + t.estNote)}));
+  }
+  box.append(h("small", {textContent: t.estNote}), h("small", {textContent: t.rate.replace("{d}", F.rates.date)}), h("a", {href: "../", className: "lnk", textContent: t.feeLink, onclick: e => { if (EMBED) { e.preventDefault(); parent.postMessage("gbc-chat-close", "*"); } }}));
+  const n = totals().n; $("bar").classList.toggle("on", n > 0); $("barL").textContent = `${t.est} (${n})`; $("barR").textContent = n ? won(totals().all) : "";
+}
+
+/* ---- 消息里的组件。价格表在切换币种、改数量时会一起更新 ---- */
+const live = [];
+function fees(ids, q) {
+  const l = lg, box = h("div", {className: "fees"});
+  const draw = () => { box.textContent = ""; ids.forEach(id => { const p = F.P[id], k = p.krw * (q > 1 ? q : 1);
+    box.append(h("div", {className: "fee"}, h("div", {}, h("div", {className: "n", textContent: nm(id, l) + (q > 1 ? " × " + q : "")}), h("div", {className: "x", textContent: [q > 1 && `${won(p.krw)} ${R[l].each}`, p.vat && R[l].novat].filter(Boolean).join(" · ")})),
+      h("div", {className: "pr"}, h("span", {className: "k", textContent: won(k)}), h("span", {className: "cv", textContent: conv(k)})),
+      h("div", {className: "act"}, est[id] ? stepper(id) : h("button", {type: "button", className: "lnk", textContent: R[l].add, onclick: () => setQ(id, q || 1)})))); }); };
+  draw(); live.push(draw); box.plain = () => ids.map(id => { const p = F.P[id], k = p.krw * (q > 1 ? q : 1); return `· ${nm(id, l)}${q > 1 ? " × " + q : ""}: ${won(k)} (${conv(k)})${p.vat ? " · " + R[l].novat : ""}`; }).join("\n");
+  return box;
+}
+const P = (s, c) => h("p", {textContent: s, className: c || ""});
+const chips = ks => h("div", {className: "chips"}, ks.map(k => h("button", {type: "button", textContent: T().c[k], onclick: () => ask(T().c[k], k)})));
+function inquiry(f) {
+  const t = T(), m = t.m, L = [m.t];
+  if (f) L.push(`${m.n}: ${f.name}`, `${m.c}: ${f.contact}`, `${m.w}: ${f.date} (${t.wd[new Date(f.date + "T00:00").getDay()]}) ${f.time}`);
+  if (Object.keys(est).length) L.push(`${m.i}:`, estText(true));
+  if (f && f.note) L.push(`${m.o}: ${f.note}`);
+  if (asked.length) L.push(`${m.q}: ${asked.slice(-5).join(" / ")}`);
+  return L.join("\n");
+}
+function ways(text) {
+  const t = T(), out = [];
+  const wa = [], li = [];
+  if (C.whatsapp) wa.push(h("a", {className: "btn", target: "_blank", rel: "noopener", href: `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`, textContent: "WhatsApp  +" + C.whatsapp.replace(/^82(\d\d)(\d{4})(\d{4})$/, "82 $1-$2-$3")}));
+  if (C.whatsapp && C.whatsappQr) wa.push(h("div", {className: "way pc"}, h("img", {src: C.whatsappQr, alt: "WhatsApp QR"}), h("div", {}, h("b", {textContent: "WhatsApp"}), h("small", {textContent: "GBC Dental Clinic"}))));
+  /* LINE 链接不能自动带上文字，所以点击时先复制咨询内容，客人粘贴即可 */
+  if (C.lineUrl) li.push(h("a", {className: "btn", target: "_blank", rel: "noopener", href: C.lineUrl, textContent: "LINE", onclick: () => { if (text) copy(text); }}));
+  if (C.lineUrl && C.lineQr) li.push(h("div", {className: "way pc"}, h("img", {src: C.lineQr, alt: "LINE QR"}), h("div", {}, h("b", {textContent: "LINE"}), h("small", {textContent: t.clinic}))));
+  out.push(...(lg === "ja" ? [...li, ...wa] : [...wa, ...li]));
+  if (C.wechatQr) out.push(h("div", {className: "way"}, h("img", {src: C.wechatQr, alt: t.wx}), h("div", {}, h("b", {textContent: t.wx}), h("small", {textContent: t.wxTip}), h("small", {textContent: C.wechatId}))));
+  if (C.email) out.push(h("p", {}, h("a", {href: "mailto:" + C.email, textContent: C.email})));
+  if (C.phone) out.push(h("p", {}, t.tel + ": ", h("a", {href: "tel:" + C.phone.replace(/-/g, ""), textContent: C.phone})));
+  return out;
+}
+function handoff() { const s = inquiry(); return [...((asked.length || Object.keys(est).length) ? [h("button", {type: "button", className: "btn g", textContent: T().copyMsg, onclick: () => copy(inquiry())}), P(T().copyMsgTip, "s")] : []), ...ways(s)]; }
+
+/* ---- 营业状态（韩国时间） ---- */
+function kst() { const d = new Date(Date.now() + 9 * 36e5); return {iso: d.toISOString().slice(0, 10), day: d.getUTCDay(), hm: pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes())}; }
+function status() { const n = kst(), x = C.hours[n.day], t = T(); if (!x || C.closedDates.includes(n.iso)) return t.off; return n.hm >= x.open && n.hm < x.close ? t.open.replace("{t}", x.close) : t.shut; }
+
+/* ---- 预约表 ---- */
+function bookForm() {
+  const t = T(), f = {}, n = kst(), er = h("p", {className: "er", role: "alert"});
+  f.name = h("input", {type: "text", autocomplete: "name"}); f.contact = h("input", {type: "text"});
+  f.date = h("input", {type: "date", min: n.iso}); f.time = h("select"); f.note = h("textarea", {rows: 2});
+  f.date.onchange = () => { f.time.textContent = ""; er.textContent = ""; if (!f.date.value) return; const x = C.hours[new Date(f.date.value + "T00:00").getDay()], now = kst();
+    if (!x || C.closedDates.includes(f.date.value)) { er.textContent = t.fClosed; return; }
+    const mi = s => { const [a, b] = s.split(":"); return a * 60 + +b; };
+    for (let m = mi(x.open); m <= mi(x.lastBook); m += 30) { const s = pad(m / 60 | 0) + ":" + pad(m % 60); if (f.date.value !== now.iso || s > now.hm) f.time.append(h("option", {value: s, textContent: s})); }
+    if (!f.time.options.length) er.textContent = t.shut; };
+  const L = (k, e, c) => h("label", {className: c || ""}, t[k], e);
+  return h("form", {className: "bk", noValidate: true, onsubmit: e => { e.preventDefault(); const v = {}; for (const k in f) v[k] = f[k].value.trim();
+    if (!v.name || !v.contact || !v.date || !v.time) { if (!er.textContent) er.textContent = t.fErr; return; } er.textContent = "";
+    const s = inquiry(v); say([P(t.done, "ok"), h("pre", {textContent: s}), h("button", {type: "button", className: "btn", textContent: t.copyMsg, onclick: () => copy(s)}), ...ways(s)]); }},
+    L("fName", f.name), L("fContact", f.contact), L("fDate", f.date, "h"), L("fTime", f.time, "h"), L("fNote", f.note), er, h("button", {className: "btn", textContent: t.fGo}));
+}
+
+/* ---- 每个主题的回答 ---- */
+const IDS = {sinus:["crest","lat"],imp:["soi","ba","ca","str"],ven:["sdv","lam"],wh:["wstd","wprem"],crn:["ant","pst","cer","sda","sdp","tmp"],fil:["fa","fp","fc","inl","onl","sdi","sdo"],rct:["rct","core","post"],ext:["ext"],wis:["wis"],scal:["scal"],gum:["gumt","gum"],prop:["prop"],exam:["exam"],sym:["exam"],same:["sdv","sda","sdp","sdi","sdo"],stay:["sdv","sda","sdp","sdi","sdo"],cmp:["soi","ba","ca","str"]};
+const NEXT = {imp:["cmp","impStay","warr","photo","book"],sinus:["imp","photo","book"],cmp:["warr","impStay","book"],warr:["imp","impStay","book"],impStay:["imp","warr","photo","book"],ven:["same","photo","book"],wh:["scal","ven","book"],crn:["same","rct","book"],fil:["same","crn","book"],rct:["crn","stay","book"],ext:["imp","prop","book"],wis:["prop","photo","book"],scal:["wh","gum","book"],gum:["scal","photo","book"],prop:["imp","wis","book"],exam:["hours","addr","book"],same:["ven","crn","book"],stay:["imp","photo","book"],full:["photo","cmp","human"],sym:["rct","wis","hours","book"],med:["book","human"],ortho:["ven","human"],unl:["human","book"],hours:["addr","book"],addr:["hours","book"],walk:["hours","addr","book"],ins:["exam","human"],lang:["book","human"],photo:["human","book"],park:["addr","book"],pay:["human","book"],disc:["human","book"],tax:["human","book"],fx:["imp","ven","crn"]};
+const fact = k => C.facts[k] && (C.facts[k][lg] || C.facts[k].en || "");
+const QTY = ["imp","ven","crn","fil","ext","wis","cmp","sinus"];
+function answer(key, q, raw) {
+  const t = T(), out = [], price = (k, n) => F ? fees(IDS[k], QTY.includes(k) ? n : 0) : P(t.load);
+  switch (key) {
+    case "emer": out.push(P(t.emer, "urgent")); if (C.phone) out.push(h("p", {}, t.tel + ": ", h("a", {href: "tel:" + C.phone.replace(/-/g, ""), textContent: C.phone}))); break;
+    case "hi": out.push(P(t.hi), P(t.hi2, "s")); break;
+    case "menu": case "thx": case "no": out.push(P(key === "menu" ? t.hi : t[key])); break;
+    case "imp": out.push(P(t.imp), price("imp", q), P(t.impAdd, "s")); break;
+    case "hours": out.push(P(status(), "ok"), P(t.hours)); break;
+    case "addr": out.push(P(t.addr), h("div", {}, P(t.mapKo, "s"), h("pre", {textContent: "서울 강남구 도산대로 119 K타워 15층\nGBC치과의원"})), h("div", {className: "acts"}, h("button", {type: "button", className: "btn g", textContent: t.copy, onclick: () => copy("서울 강남구 도산대로 119 K타워 15층 GBC치과의원")}))); break;
+    case "pay": out.push(P(fact("pay") || t.pay)); break;
+    case "disc": out.push(P(fact("discount") || t.disc)); break;
+    case "tax": out.push(P(t.tax)); if (fact("refund")) out.push(P(fact("refund"))); break;
+    case "unl": out.push(P(/megagen|美格真|メガジェン|мегаген/i.test(raw) && fact("megagen") || t.unl)); break;
+    case "book": out.push(P(t.book), bookForm()); if (lg === "zh" && t.fullForm) out.push(h("a", {href: "../yuyue/", target: "_top", className: "lnk", textContent: t.fullForm})); break;
+    case "human": out.push(P(t.human), ...handoff()); break;
+    default: out.push(P(t[key])); if (IDS[key]) out.push(price(key, q));
+  }
+  return out;
+}
+
+/* ---- 显示 ---- */
+const log = $("log");
+function say(nodes, copyable) {
+  const b = h("div", {className: "bot", lang: T().html}, nodes);
+  if (STAFF && copyable) {
+    b.append(h("div", {className: "acts"}, h("button", {type: "button", className: "btn", textContent: T().copy, onclick: () => copy(nodes.map(n => n.plain ? n.plain() : n.tagName === "P" ? n.textContent : "").filter(Boolean).join("\n\n"))}))); }
+  log.append(b); const top = b.previousElementSibling && b.previousElementSibling.className === "me" ? b.previousElementSibling : b;
+  log.scrollTo({top: top.offsetTop - log.offsetTop - 10, behavior: "smooth"});
+}
+function ask(text, key) {
+  text = text.trim(); if (!text) return;
+  if (!key) { const d = E.lang(text, lg); if (d !== lg) setLang(d); }
+  log.append(h("div", {className: "me", textContent: text}));
+  const p = key ? {keys: [key], q: 0, topics: [key]} : E.parse(text, last);
+  if (!key) asked.push(text.slice(0, 200)); else if (!["book","human","hours","addr"].includes(key)) asked.push(text);
+  if (p.cur) setCur(p.cur);
+  const tp = (p.topics || []).find(x => IDS[x] || x === "imp"); if (tp) last = tp; if (["warr","cmp","impStay"].includes(p.keys[0])) last = "imp";
+  const nodes = []; p.keys.forEach(k => nodes.push(...answer(k, p.q, text)));
+  if (p.keys[0] === "fx") nodes[0].textContent = T().fx.replace("{c}", cur);
+  misses = p.keys[0] === "no" ? misses + 1 : 0;
+  if (misses >= 2) nodes.push(...handoff());
+  const k0 = p.keys[p.keys.length - 1];
+  const nx = ["no","hi","menu"].includes(k0) ? ["imp","ven","wh","crn","fil","wis","scal","hours","book","human"] : (NEXT[k0] || []).filter(x => !p.keys.includes(x));
+  if (!STAFF && nx.length) nodes.push(h("div", {className: "chips"}, nx.map(k => h("button", {type: "button", textContent: k === "impStay" ? T().c.stay : T().c[k], onclick: () => ask(k === "impStay" ? T().c.stay : T().c[k], k)}))));
+  say(nodes, true);
+}
+function paint() { paintEst(); live.forEach(f => f()); }
+function setCur(c) { cur = c; $("cur").value = c; store.set("gbc-cur", c); paint(); }
+function labels() {
+  const t = T(); document.documentElement.lang = t.html; document.title = `${t.clinic} · ${t.c.human === "找真人客服" ? "在线咨询" : t.c.book}`;
+  $("clinic").textContent = t.clinic; $("sub").textContent = t.sub; $("q").placeholder = t.ph; $("q").setAttribute("aria-label", t.ph); $("go").textContent = t.send; $("ft").textContent = t.foot; $("lang").value = lg;
+  $("quick").textContent = ""; ["imp","ven","same","stay","hours","addr","photo","book","human"].forEach(k => $("quick").append(h("button", {type: "button", textContent: t.c[k], onclick: () => ask(t.c[k], k)})));
+}
+function setLang(l) { lg = l; store.set("gbc-chat-lang", l); cur = T().cur; $("cur").value = cur; store.set("gbc-cur", cur); labels(); paint(); }
+function greet() { const t = T(); say(STAFF ? [P(t.staff)] : [P(t.hi), P(t.hi2, "s"), chips(["imp","ven","wh","crn","fil","wis","scal","stay"])]); if (!F) say([P(t.load), ...ways("")]); }
+
+for (const l in R) $("lang").append(h("option", {value: l, textContent: R[l].name}));
+CUR.forEach(m => $("cur").append(h("option", {value: m.c, textContent: m.c})));
+$("cur").value = cur;
+$("lang").onchange = e => { setLang(e.target.value); greet(); };
+$("cur").onchange = e => setCur(e.target.value);
+$("bar").onclick = () => $("est").classList.add("on");
+$("est").addEventListener("click", e => e.stopPropagation());
+document.addEventListener("click", e => { if ($("est").classList.contains("on") && !$("bar").contains(e.target)) $("est").classList.remove("on"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("est").classList.remove("on"); });
+const q = $("q"), grow = () => { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight + 3, 130) + "px"; };
+q.addEventListener("input", grow);
+q.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $("send").requestSubmit ? $("send").requestSubmit() : submit(); } });
+function submit() { const v = q.value; q.value = ""; grow(); ask(v); }
+$("send").addEventListener("submit", e => { e.preventDefault(); submit(); });
+labels(); paint(); greet();
+})();
+</script>
+</body>
+</html>
